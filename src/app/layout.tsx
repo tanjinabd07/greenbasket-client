@@ -4,6 +4,7 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import { AuthProvider } from "@/context/AuthContext";
 import { Toaster } from "react-hot-toast";
+import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
   title: "GreenBasket | Fresh Groceries Delivered",
@@ -23,6 +24,7 @@ export default function RootLayout({
           <Navbar />
           {children}
         </AuthProvider>
+        <Footer />
       </body>
     </html>
   );
