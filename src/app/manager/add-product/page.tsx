@@ -1,10 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PackagePlus, ArrowLeft } from "lucide-react";
 import { authFetch } from "@/lib/api";
+import toast from "react-hot-toast";
+import ImageInput from "@/components/ImageInput";
+import { api, CATEGORIES } from "@/lib/manager";
 
 const emptyForm = {
   name: "",
@@ -24,6 +27,19 @@ export default function AddProductPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [storeName, setStoreName] = useState("");
+  const [storeLocked, setStoreLocked] = useState(false);
+
+  useEffect(() => {
+    api<{ profile: { storeName: string } }>("/api/manager/profile")
+      .then(({ profile }) => {
+        if (profile.storeName) {
+          setStoreName(profile.storeName);
+          setStoreLocked(true);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const handleChange = (
     e: React.ChangeEvent<
@@ -39,6 +55,16 @@ export default function AddProductPage() {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
+    if (!form.image) {
+      toast.error("Please upload a product image.");
+      return;
+    }
+
+    if (Number(form.discount) >= 100) {
+      toast.error("Discount must be less than 100%.");
+      return;
+    }
+
     setLoading(true);
     setMessage("");
     setError("");
@@ -52,6 +78,7 @@ export default function AddProductPage() {
         },
         body: JSON.stringify({
           ...form,
+          storeName: storeName.trim(),
           name: form.name.trim(),
           image: form.image.trim(),
           unit: form.unit.trim(),
@@ -69,23 +96,27 @@ export default function AddProductPage() {
       }
 
       setMessage("Product added successfully!");
+      toast.success("Product added successfully!");
+      setStoreLocked(true);
       setForm(emptyForm);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
+      const text = err instanceof Error ? err.message : "Something went wrong";
+      setError(text);
+      toast.error(text);
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <main className="min-h-screen bg-gray-50 px-4 py-10">
-      <div className="mx-auto max-w-3xl">
+    <div>
+      <div className="max-w-3xl">
         <Link
-          href="/shop"
+          href="/manager/store"
           className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-green-700 hover:text-green-900"
         >
           <ArrowLeft size={17} />
-          Back to Shop
+          Back to My Store
         </Link>
 
         <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
@@ -115,6 +146,28 @@ export default function AddProductPage() {
               </div>
             )}
 
+            {/* Store Name */}
+            <div>
+              <label className="mb-2 block text-sm font-semibold text-gray-700">
+                Store Name *
+              </label>
+
+              <input
+                value={storeName}
+                onChange={(e) => setStoreName(e.target.value)}
+                readOnly={storeLocked}
+                required
+                placeholder="Example: Fresh Mart Dhanmondi"
+                className="w-full rounded-lg border border-gray-200 px-4 py-3 text-sm outline-none read-only:bg-gray-100 focus:border-green-500"
+              />
+
+              {storeLocked && (
+                <p className="mt-1 text-xs text-gray-400">
+                  You can change the store name from My Profile.
+                </p>
+              )}
+            </div>
+
             {/* Product Name */}
             <div>
               <label className="mb-2 block text-sm font-semibold text-gray-700">
@@ -134,22 +187,15 @@ export default function AddProductPage() {
             {/* Image URL */}
             <div>
               <label className="mb-2 block text-sm font-semibold text-gray-700">
-                Product Image URL *
+                Product Image *
               </label>
 
-              <input
-                name="image"
-                type="url"
+              <ImageInput
                 value={form.image}
-                onChange={handleChange}
-                placeholder="https://example.com/product.jpg"
-                required
-                className="w-full rounded-lg border border-gray-200 px-4 py-3 text-sm outline-none focus:border-green-500"
+                onChange={(image) =>
+                  setForm((previous) => ({ ...previous, image }))
+                }
               />
-
-              <p className="mt-1 text-xs text-gray-400">
-                Enter a publicly accessible image URL.
-              </p>
             </div>
 
             {/* Category and Unit */}
@@ -167,15 +213,11 @@ export default function AddProductPage() {
                   className="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-green-500"
                 >
                   <option value="">Select Category</option>
-                  <option value="Fresh Fruits">Fresh Fruits</option>
-                  <option value="Vegetables">Vegetables</option>
-                  <option value="Cooking">Cooking</option>
-                  <option value="Snacks">Snacks</option>
-                  <option value="Beverages">Beverages</option>
-                  <option value="Beauty & Health">Beauty & Health</option>
-                  <option value="Bread & Bakery">Bread & Bakery</option>
-                  <option value="Dairy">Dairy</option>
-                  <option value="Meat & Fish">Meat & Fish</option>
+                  {CATEGORIES.map((item) => (
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
+                  ))}
                 </select>
               </div>
 
@@ -280,7 +322,7 @@ export default function AddProductPage() {
             {message && (
               <button
                 type="button"
-                onClick={() => router.push("/shop")}
+                onClick={() => router.push("/manager/store")}
                 className="w-full rounded-lg border border-green-600 px-6 py-3 text-sm font-semibold text-green-700 hover:bg-green-50"
               >
                 View Products
@@ -289,6 +331,6 @@ export default function AddProductPage() {
           </form>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

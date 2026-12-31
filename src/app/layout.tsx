@@ -23,8 +23,8 @@ export default function RootLayout({
           <Toaster position="top-right" />
           <Navbar />
           {children}
+          <Footer />
         </AuthProvider>
-        <Footer />
       </body>
     </html>
   );

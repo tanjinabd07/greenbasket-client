@@ -4,7 +4,6 @@ import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { jwt } from "better-auth/plugins";
 import { MongoClient } from "mongodb";
 
-
 // শুধু local computer-এ DNS বদলাবে, Vercel-এ না
 if (!process.env.VERCEL) {
   dns.setServers(["8.8.8.8", "1.1.1.1"]);
@@ -48,6 +47,12 @@ export const auth = betterAuth({
 
   databaseHooks: {
     user: {
+      // login করার পর কেউ যেন নিজের role বদলাতে না পারে
+      update: {
+        before: async (user) => {
+          if (user.role !== undefined) return false;
+        },
+      },
       create: {
         // শুধু manager/user গ্রহণ হবে, অন্য কিছু পাঠালে user
         before: async (user) => ({

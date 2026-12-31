@@ -338,7 +338,7 @@ function ProductDetails() {
             {canEdit && (
               <button
                 type="button"
-                onClick={() => router.push("/manager")}
+                onClick={() => router.push("/manager/store")}
                 className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-green-600 px-6 py-3 font-semibold text-green-700 transition hover:bg-green-50"
               >
                 <Pencil size={17} />
