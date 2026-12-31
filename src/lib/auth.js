@@ -5,9 +5,14 @@ import { jwt } from "better-auth/plugins";
 import { MongoClient } from "mongodb";
 
 
-dns.setServers(["8.8.8.8", "1.1.1.1"]);
+// শুধু local computer-এ DNS বদলাবে, Vercel-এ না
+if (!process.env.VERCEL) {
+  dns.setServers(["8.8.8.8", "1.1.1.1"]);
+}
 
-const client = new MongoClient(process.env.MONGODB_URI);
+const client =
+  globalThis._mongoClient ?? new MongoClient(process.env.MONGODB_URI);
+globalThis._mongoClient = client;
 const db = client.db(process.env.MONGODB_DB || "greenbasket");
 
 const ALLOWED_ROLES = ["manager", "user"];
