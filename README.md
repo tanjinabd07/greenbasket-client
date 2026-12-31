@@ -1,36 +1,73 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🛒 GreenBasket – Smart Grocery Marketplace & Delivery System
 
-## Getting Started
+## 🌿 Project Purpose
 
-First, run the development server:
+GreenBasket is a full-stack online grocery marketplace designed to make grocery shopping simple, convenient, and accessible. Customers can browse fresh grocery products, add items to their cart, place orders, and make online payments. Store managers can manage their products and inventory, while administrators can manage users, managers, and overall platform activities.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## 🌐 Live URL
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+**Live Website:** https://greenbasket-client-xi.vercel.app/
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+**GitHub Repository:**
+https://github.com/tanjinabd07/greenbasket-client, 
+https://github.com/tanjinabd07/greenbasket-backend
+## ✨ Key Features
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **User Authentication:** Register and login using email and password or Google authentication.
+- **Role-Based Dashboard:** Separate dashboards for Customers, Store Managers, and Admins.
+- **Product Management:** Store managers can add, edit, and delete their own products.
+- **Product Browsing:** Browse, search, filter, and view grocery products.
+- **Shopping Cart:** Add products, update quantities, and manage cart items.
+- **Order Management:** Place grocery orders and manage order information.
+- **Online Payment:** Secure checkout and payment integration using Stripe.
+- **Admin Management:** Manage users, store managers, categories, and platform activities.
+- **Responsive Design:** User-friendly interface for desktop, tablet, and mobile devices.
+- **Special Offers:** Display discounted products and promotional offers.
 
-## Learn More
+## 🛠️ Technologies Used
 
-To learn more about Next.js, take a look at the following resources:
+- Next.js
+- React
+- TypeScript
+- Tailwind CSS
+- Node.js
+- Express.js
+- MongoDB
+- Stripe
+- Better Auth
+- JWT
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 📦 npm Packages Used
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Frontend Packages
 
-## Deploy on Vercel
+- `next`
+- `react`
+- `react-dom`
+- `typescript`
+- `tailwindcss`
+- `framer-motion`
+- `react-hot-toast`
+- `lucide-react`
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Backend Packages
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `express`
+- `mongodb`
+- `cors`
+- `dotenv`
+- `jsonwebtoken`
+- `stripe`
+
+## 👩‍💻 Developer
+
+**Name:** Tanjina Alam
+
+**Project:** GreenBasket – Smart Grocery Marketplace & Delivery System
+
+**Project Type:** Full-Stack Web Application
+
+---
+
+🌿 **GreenBasket – Fresh Groceries, Delivered to Your Doorstep!**
+
