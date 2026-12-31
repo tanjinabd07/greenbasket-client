@@ -4,7 +4,7 @@ import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { jwt } from "better-auth/plugins";
 import { MongoClient } from "mongodb";
 
-// ISP-র DNS mongodb+srv resolve না করতে পারলে (querySrv ECONNREFUSED) এটা সমস্যা মেটায়
+
 dns.setServers(["8.8.8.8", "1.1.1.1"]);
 
 const client = new MongoClient(process.env.MONGODB_URI);
@@ -20,7 +20,7 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 6,
-    autoSignIn: false, // register-এর পর Login পেজে পাঠানো হবে
+    autoSignIn: false, // Automatically sign in users after registration
   },
 
   socialProviders: {
