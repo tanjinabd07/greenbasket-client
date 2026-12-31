@@ -33,37 +33,31 @@ export default function LoginPage() {
     }));
   };
 
-  const getSafeCallback = () => {
-    const params = new URLSearchParams(window.location.search);
-    const callbackUrl = params.get("callbackUrl");
-
-    return callbackUrl?.startsWith("/") && !callbackUrl.startsWith("//")
-      ? callbackUrl
-      : null;
-  };
-
+  // Google Login
   const handleGoogleLogin = async () => {
     if (googleLoading) return;
+
     setGoogleLoading(true);
 
     try {
       const { error } = await signIn.social({
         provider: "google",
-        callbackURL: getSafeCallback() || "/",
+        callbackURL: "/",
       });
 
       if (error) {
-        console.log("Google error:", error);
         toast.error(error.message || "Google login failed. Please try again.");
         setGoogleLoading(false);
       }
     } catch (err) {
-      console.log("Google exception:", err);
+      console.error("Google login error:", err);
+
       toast.error("Google login failed. Please try again.");
       setGoogleLoading(false);
     }
   };
 
+  // Email and Password Login
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
@@ -77,7 +71,7 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      const { data, error } = await signIn.email({
+      const { error } = await signIn.email({
         email: form.email.trim(),
         password: form.password,
       });
@@ -86,29 +80,13 @@ export default function LoginPage() {
         throw new Error(error.message || "Invalid email or password.");
       }
 
-      if (!data?.user) {
-        throw new Error("User information was not returned.");
-      }
-
       // Update authentication context and Navbar
       await refreshUser();
 
       toast.success("Logged in successfully!");
 
-      // Redirect according to user role
-      const dashboardRoutes: Record<string, string> = {
-        admin: "/dashboard/admin",
-        manager: "/dashboard/manager",
-        customer: "/dashboard/customer",
-      };
-
-      // Better Auth-এ role "user", dashboard route-এ "customer"
-      const rawRole = (data.user as { role?: string }).role;
-      const role = rawRole === "user" ? "customer" : rawRole;
-
-      const dashboard = (role && dashboardRoutes[role]) || "/";
-
-      router.push(getSafeCallback() || dashboard);
+      // Redirect to Home page
+      router.replace("/");
       router.refresh();
     } catch (error) {
       const message =
@@ -218,11 +196,13 @@ export default function LoginPage() {
       {/* Divider */}
       <div className="my-6 flex items-center gap-4">
         <div className="h-px flex-1 bg-gray-200" />
+
         <span className="text-sm text-gray-400">OR</span>
+
         <div className="h-px flex-1 bg-gray-200" />
       </div>
 
-      {/* Google Login Button */}
+      {/* Google Login */}
       <button
         type="button"
         onClick={handleGoogleLogin}
@@ -238,19 +218,23 @@ export default function LoginPage() {
             fill="#EA4335"
             d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 3.16 13.22l7.98 6.19C13.05 13.72 18.06 9.5 24 9.5z"
           />
+
           <path
             fill="#4285F4"
             d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.76 7.18l7.73 6c4.51-4.18 7.07-10.33 7.07-17.65z"
           />
+
           <path
             fill="#FBBC05"
             d="M11.14 28.59A14.4 14.4 0 0 1 10.4 24c0-1.59.27-3.13.74-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.52 3.16 10.78l7.98-6.19z"
           />
+
           <path
             fill="#34A853"
             d="M24 48c6.47 0 11.9-2.13 15.87-5.8l-7.73-6c-2.14 1.44-4.89 2.3-8.14 2.3-5.94 0-10.95-4.22-12.86-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
           />
         </svg>
+
         {googleLoading ? "Redirecting..." : "Continue with Google"}
       </button>
 
