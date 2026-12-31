@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
@@ -21,7 +21,7 @@ import { addToCart } from "@/lib/cart";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
-export default function ProductDetailsPage() {
+function ProductDetails() {
   const router = useRouter();
   const params = useParams();
   const id = params.id as string;
@@ -362,5 +362,21 @@ export default function ProductDetailsPage() {
         </div>
       </div>
     </main>
+  );
+}
+
+export default function ProductDetailsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-[60vh] items-center justify-center">
+          <p className="text-lg font-semibold text-green-700">
+            Loading product details...
+          </p>
+        </div>
+      }
+    >
+      <ProductDetails />
+    </Suspense>
   );
 }
