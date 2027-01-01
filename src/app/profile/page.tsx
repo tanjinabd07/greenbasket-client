@@ -6,6 +6,10 @@ import LoadError from "@/components/LoadError";
 import { ListSkeleton } from "@/components/Skeleton";
 import { UserCircle, ArrowLeft, ShieldCheck } from "lucide-react";
 import { authFetch } from "@/lib/api";
+import { useAuth } from "@/context/AuthContext";
+import { authClient } from "@/lib/auth-client";
+import toast from "react-hot-toast";
+import ImageInput from "@/components/ImageInput";
 
 type UserProfile = {
   name?: string;
@@ -15,6 +19,27 @@ type UserProfile = {
 };
 
 export default function ProfilePage() {
+  const { user: account, refreshUser } = useAuth();
+  const [photo, setPhoto] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  const savePhoto = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+
+    try {
+      const { error } = await authClient.updateUser({ image: photo.trim() });
+      if (error) throw new Error(error.message);
+
+      await refreshUser();
+      setPhoto("");
+      toast.success("Profile photo updated!");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Update failed");
+    } finally {
+      setSaving(false);
+    }
+  };
   const [user, setUser] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -37,7 +62,9 @@ export default function ProfilePage() {
       } catch (error) {
         console.error("Profile loading error:", error);
         if (!cancelled) {
-          setError(error instanceof Error ? error.message : "Something went wrong");
+          setError(
+            error instanceof Error ? error.message : "Something went wrong",
+          );
         }
       } finally {
         if (!cancelled) setLoading(false);
@@ -73,9 +100,9 @@ export default function ProfilePage() {
         </Link>
 
         <div className="mb-8 text-center">
-          {user?.image ? (
+          {account?.photoURL ? (
             <img
-              src={user.image}
+              src={account.photoURL}
               alt="Profile"
               className="mx-auto h-24 w-24 rounded-full object-cover"
             />
@@ -88,6 +115,21 @@ export default function ProfilePage() {
             Your GreenBasket account information
           </p>
         </div>
+
+        <form onSubmit={savePhoto} className="mb-5 rounded-xl bg-gray-50 p-4">
+          <ImageInput
+            value={photo}
+            onChange={setPhoto}
+            label="Change Profile Photo"
+          />
+          <button
+            type="submit"
+            disabled={saving || !photo}
+            className="mt-3 rounded-lg bg-green-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-60"
+          >
+            {saving ? "Saving..." : "Save Photo"}
+          </button>
+        </form>
 
         <div className="space-y-5">
           <div className="rounded-xl bg-gray-50 p-4">

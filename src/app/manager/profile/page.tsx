@@ -37,7 +37,13 @@ export default function ManagerProfilePage() {
   }, []);
 
   if (error) {
-    return <LoadError message={error} backHref="/manager" backLabel="Go to Dashboard" />;
+    return (
+      <LoadError
+        message={error}
+        backHref="/manager"
+        backLabel="Go to Dashboard"
+      />
+    );
   }
 
   if (!profile) return <ListSkeleton rows={4} />;
@@ -86,10 +92,8 @@ export default function ManagerProfilePage() {
         ))}
 
         <div>
-          <p className="mb-2 text-sm font-semibold text-gray-700">
-            Profile Photo
-          </p>
           <ImageInput
+            label="Profile Photo"
             value={profile.image}
             onChange={(url) => set("image", url)}
           />

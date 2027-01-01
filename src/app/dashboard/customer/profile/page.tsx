@@ -35,7 +35,13 @@ export default function CustomerProfilePage() {
   }, []);
 
   if (error) {
-    return <LoadError message={error} backHref="/dashboard/customer" backLabel="Go to Dashboard" />;
+    return (
+      <LoadError
+        message={error}
+        backHref="/dashboard/customer"
+        backLabel="Go to Dashboard"
+      />
+    );
   }
 
   if (!profile) return <ListSkeleton rows={4} />;
@@ -82,7 +88,7 @@ export default function CustomerProfilePage() {
           <ImageInput
             value={profile.image}
             onChange={(url) => set("image", url)}
-            label="Profile Photo URL"
+            label="Profile Photo"
           />
         </div>
 
