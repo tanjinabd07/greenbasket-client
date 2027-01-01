@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 
 // যেসব পেজে footer দেখাবে না (dashboard)
-const HIDDEN_ROUTES = ["/admin", "/manager"];
+const HIDDEN_ROUTES = ["/admin", "/manager", "/dashboard"];
 
 const quickLinks = [
   { label: "Home", href: "/" },

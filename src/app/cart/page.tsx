@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ShoppingCart,
   Trash2,
@@ -11,7 +12,6 @@ import {
   ShoppingBag,
 } from "lucide-react";
 import toast from "react-hot-toast";
-import { authFetch } from "@/lib/api";
 
 type CartItem = {
   _id: string;
@@ -21,13 +21,35 @@ type CartItem = {
   image?: string;
   stock?: number;
   discount?: number;
+  storeName?: string;
 };
 
 const CART_KEY = "greenbasket_cart";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+
+// image, store name, stock আর বর্তমান দাম server থেকে আনা হয়
+async function withDetails(item: CartItem): Promise<CartItem> {
+  try {
+    const res = await fetch(`${API_URL}/api/products/${item._id}`);
+    if (!res.ok) return item;
+
+    const { product } = await res.json();
+    return {
+      ...item,
+      name: product.name,
+      image: product.image,
+      storeName: product.storeName || "GreenBasket Store",
+      stock: product.stock,
+      price: Math.round(product.price * (100 - (product.discount || 0))) / 100,
+    };
+  } catch {
+    return item;
+  }
+}
 
 export default function CartPage() {
   const [cart, setCart] = useState<CartItem[]>([]);
-  const [loading, setLoading] = useState(false);
+  const router = useRouter();
 
   const loadCart = useCallback(() => {
     try {
@@ -41,6 +63,31 @@ export default function CartPage() {
 
   useEffect(() => {
     loadCart();
+
+    const refreshDetails = async () => {
+      try {
+        const items: CartItem[] = JSON.parse(
+          localStorage.getItem(CART_KEY) || "[]",
+        );
+        const detailed = await Promise.all(items.map(withDetails));
+
+        // এর মধ্যে cart বদলালে সেটা রাখা হয়
+        const latest: CartItem[] = JSON.parse(
+          localStorage.getItem(CART_KEY) || "[]",
+        );
+        const merged = latest.map((item) => ({
+          ...item,
+          ...detailed.find((d) => d._id === item._id),
+          qty: item.qty,
+        }));
+
+        localStorage.setItem(CART_KEY, JSON.stringify(merged));
+        setCart(merged);
+      } catch (error) {
+        console.error("Cart refresh failed:", error);
+      }
+    };
+    void refreshDetails();
 
     const handleCartUpdate = () => loadCart();
 
@@ -88,47 +135,7 @@ export default function CartPage() {
     0,
   );
 
-  const handleCheckout = async () => {
-    if (cart.length === 0) {
-      toast.error("Your cart is empty");
-      return;
-    }
-
-    setLoading(true);
-
-    try {
-      const response = await authFetch(
-        "/api/payments/create-checkout-session",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            items: cart.map((item) => ({
-              productId: item._id,
-              quantity: item.qty,
-            })),
-          }),
-        },
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Checkout failed");
-      }
-
-      if (!data.url) {
-        throw new Error("Checkout URL not found");
-      }
-
-      window.location.assign(data.url);
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Checkout failed");
-      setLoading(false);
-    }
-  };
+  const totalQuantity = cart.reduce((total, item) => total + item.qty, 0);
 
   return (
     <main className="min-h-screen bg-gray-50 px-4 py-10">
@@ -198,6 +205,7 @@ export default function CartPage() {
 
                   <div className="flex-1">
                     <h3 className="font-bold text-gray-900">{item.name}</h3>
+                    <p className="text-xs text-gray-500">{item.storeName}</p>
                     <p className="mt-1 text-lg font-bold text-green-700">
                       ৳{item.price.toFixed(2)}
                     </p>
@@ -246,6 +254,11 @@ export default function CartPage() {
               <h2 className="text-xl font-bold text-gray-900">Order Summary</h2>
 
               <div className="mt-6 flex justify-between text-gray-600">
+                <span>Total Quantity</span>
+                <span>{totalQuantity}</span>
+              </div>
+
+              <div className="mt-3 flex justify-between text-gray-600">
                 <span>Subtotal</span>
                 <span>৳{subtotal.toFixed(2)}</span>
               </div>
@@ -256,11 +269,10 @@ export default function CartPage() {
               </div>
 
               <button
-                onClick={handleCheckout}
-                disabled={loading}
-                className="mt-7 w-full rounded-lg bg-green-600 py-3 font-bold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-60"
+                onClick={() => router.push("/checkout")}
+                className="mt-7 w-full rounded-lg bg-green-600 py-3 font-bold text-white transition hover:bg-green-700"
               >
-                {loading ? "Redirecting..." : "Proceed to Checkout"}
+                Proceed to Checkout
               </button>
 
               <p className="mt-4 text-center text-xs text-gray-400">

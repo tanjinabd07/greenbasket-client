@@ -50,6 +50,8 @@ export default function Navbar({
       }
     };
 
+    updateCartCount();
+
     // Add to Cart হলে count update হবে
     window.addEventListener("cart:updated", updateCartCount);
 
@@ -58,13 +60,13 @@ export default function Navbar({
     };
   }, []);
 
- const dashboardLink =
-   user?.role === "admin"
-     ? "/admin"
-     : user?.role === "manager"
-       ? "/manager"
-       : "/dashboard/customer";
-       
+  const dashboardLink =
+    user?.role === "admin"
+      ? "/admin"
+      : user?.role === "manager"
+        ? "/manager"
+        : "/dashboard/customer";
+
   const navLinks = [
     { name: "Home", href: "/" },
     { name: "Shop", href: "/shop" },
