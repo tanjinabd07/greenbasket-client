@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import toast from "react-hot-toast";
+import LoadError from "@/components/LoadError";
+import { ListSkeleton } from "@/components/Skeleton";
 import { api, errorText } from "@/lib/manager";
 
 type Order = {
@@ -30,13 +32,15 @@ export default function ManageOrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [savingId, setSavingId] = useState("");
+  const [error, setError] = useState("");
 
   const load = useCallback(async () => {
     try {
       const data = await api<{ orders: Order[] }>("/api/manager/orders");
       setOrders(data.orders);
+      setError("");
     } catch (error) {
-      toast.error(errorText(error));
+      setError(errorText(error));
     } finally {
       setLoading(false);
     }
@@ -80,7 +84,9 @@ export default function ManageOrdersPage() {
 
       <div className="overflow-x-auto rounded-xl border border-gray-100 bg-white shadow-sm">
         {loading ? (
-          <p className="p-10 text-center text-gray-500">Loading orders...</p>
+          <ListSkeleton />
+        ) : error ? (
+          <LoadError message={error} onRetry={load} backHref="/manager" backLabel="Go to Dashboard" />
         ) : orders.length === 0 ? (
           <p className="p-10 text-center text-gray-500">No orders yet.</p>
         ) : (

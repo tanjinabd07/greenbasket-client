@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import LoadError from "@/components/LoadError";
+import { ListSkeleton } from "@/components/Skeleton";
 import { UserCircle, ArrowLeft, ShieldCheck } from "lucide-react";
 import { authFetch } from "@/lib/api";
 
@@ -15,6 +17,7 @@ type UserProfile = {
 export default function ProfilePage() {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -33,6 +36,9 @@ export default function ProfilePage() {
         }
       } catch (error) {
         console.error("Profile loading error:", error);
+        if (!cancelled) {
+          setError(error instanceof Error ? error.message : "Something went wrong");
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -45,10 +51,12 @@ export default function ProfilePage() {
     };
   }, []);
 
-  if (loading) {
+  if (loading) return <ListSkeleton rows={3} />;
+
+  if (error) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
-        Loading profile...
+      <div className="mx-auto max-w-2xl px-4 py-12">
+        <LoadError message={error} />
       </div>
     );
   }

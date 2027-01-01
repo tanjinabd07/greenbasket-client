@@ -149,13 +149,6 @@ export default function LoginPage() {
             <label className={labelCls} htmlFor="password">
               Password
             </label>
-
-            <Link
-              href="/forgot-password"
-              className="text-sm font-semibold text-green-700 hover:underline"
-            >
-              Forgot Password?
-            </Link>
           </div>
 
           <div className={inputWrap}>

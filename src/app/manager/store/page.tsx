@@ -1,5 +1,7 @@
 "use client";
 
+import LoadError from "@/components/LoadError";
+import { CardsSkeleton } from "@/components/Skeleton";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -43,6 +45,7 @@ const initialForm = {
 export default function MyStorePage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [saving, setSaving] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(initialForm);
@@ -50,6 +53,7 @@ export default function MyStorePage() {
   const fetchProducts = useCallback(async () => {
     try {
       setLoading(true);
+      setLoadError("");
 
       const response = await authFetch("/api/products/my-products");
       const data = await response.json();
@@ -60,7 +64,7 @@ export default function MyStorePage() {
 
       setProducts(data.products || []);
     } catch (error) {
-      toast.error(
+      setLoadError(
         error instanceof Error ? error.message : "Something went wrong",
       );
     } finally {
@@ -384,10 +388,9 @@ export default function MyStorePage() {
           </div>
 
           {loading ? (
-            <div className="py-16 text-center text-gray-500">
-              <RefreshCw className="mx-auto mb-3 animate-spin" size={28} />
-              Loading products...
-            </div>
+            <CardsSkeleton className="sm:grid-cols-2 xl:grid-cols-3" />
+          ) : loadError ? (
+            <LoadError message={loadError} onRetry={fetchProducts} backHref="/manager" backLabel="Go to Dashboard" />
           ) : products.length === 0 ? (
             <div className="py-16 text-center">
               <Package className="mx-auto mb-4 text-gray-300" size={55} />

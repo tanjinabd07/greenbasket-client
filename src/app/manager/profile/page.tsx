@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import LoadError from "@/components/LoadError";
+import { ListSkeleton } from "@/components/Skeleton";
 import ImageInput from "@/components/ImageInput";
 import { useAuth } from "@/context/AuthContext";
 import { api, errorText, inputClass } from "@/lib/manager";
@@ -26,14 +28,19 @@ export default function ManagerProfilePage() {
   const { refreshUser } = useAuth();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     api<{ profile: Profile }>("/api/manager/profile")
       .then((data) => setProfile(data.profile))
-      .catch((error) => toast.error(errorText(error)));
+      .catch((error) => setError(errorText(error)));
   }, []);
 
-  if (!profile) return <p className="p-6 text-gray-500">Loading profile...</p>;
+  if (error) {
+    return <LoadError message={error} backHref="/manager" backLabel="Go to Dashboard" />;
+  }
+
+  if (!profile) return <ListSkeleton rows={4} />;
 
   const set = (key: keyof Profile, value: string) =>
     setProfile((previous) => previous && { ...previous, [key]: value });

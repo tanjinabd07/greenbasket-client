@@ -12,7 +12,8 @@ import {
   Banknote,
   RefreshCw,
 } from "lucide-react";
-import toast from "react-hot-toast";
+import LoadError from "@/components/LoadError";
+import { CardsSkeleton } from "@/components/Skeleton";
 import { api, errorText } from "@/lib/manager";
 
 const cards = [
@@ -29,20 +30,29 @@ const cards = [
 export default function ManagerOverview() {
   const [stats, setStats] = useState<Record<string, number> | null>(null);
 
+  const [error, setError] = useState("");
+
   const load = useCallback(async () => {
     try {
       const data = await api<{ stats: Record<string, number> }>(
         "/api/manager/overview",
       );
       setStats(data.stats);
+      setError("");
     } catch (error) {
-      toast.error(errorText(error));
+      setError(errorText(error));
     }
   }, []);
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  if (error) return <LoadError message={error} onRetry={load} />;
+
+  if (!stats) {
+    return <CardsSkeleton count={8} className="sm:grid-cols-2 xl:grid-cols-4" height="h-32" />;
+  }
 
   return (
     <section>
@@ -74,9 +84,7 @@ export default function ManagerOverview() {
               </span>
             </div>
             <p className="mt-3 text-2xl font-bold text-gray-900">
-              {!stats
-                ? "—"
-                : key === "totalSales"
+              {key === "totalSales"
                   ? `৳${stats[key].toLocaleString()}`
                   : stats[key]}
             </p>

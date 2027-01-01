@@ -1,5 +1,6 @@
 "use client";
 
+import { ProductDetailsSkeleton } from "@/components/Skeleton";
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -66,11 +67,7 @@ function ProductDetails() {
 
   if (loading) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <p className="text-lg font-semibold text-green-700">
-          Loading product details...
-        </p>
-      </div>
+      <ProductDetailsSkeleton />
     );
   }
 
@@ -369,11 +366,7 @@ export default function ProductDetailsPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-[60vh] items-center justify-center">
-          <p className="text-lg font-semibold text-green-700">
-            Loading product details...
-          </p>
-        </div>
+        <ProductDetailsSkeleton />
       }
     >
       <ProductDetails />

@@ -127,7 +127,7 @@ function SlideView({
         </p>
         <div className="mt-6">
           <Link
-            href="/products"
+            href="/shop"
             tabIndex={mode === "exit" ? -1 : 0}
             className="inline-flex items-center gap-2 rounded-full bg-[#00B207] px-8 py-3 text-sm font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#009a06] hover:shadow-lg"
           >

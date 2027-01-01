@@ -1,5 +1,7 @@
 "use client";
 
+import { CardsSkeleton } from "@/components/Skeleton";
+import LoadError from "@/components/LoadError";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -307,13 +309,9 @@ export default function ShopPage() {
 
             {/* Product Grid */}
             {loading ? (
-              <div className="rounded-lg bg-white py-24 text-center text-sm text-gray-500">
-                Loading products...
-              </div>
+              <CardsSkeleton />
             ) : error ? (
-              <div className="rounded-lg bg-white py-24 text-center text-sm text-red-500">
-                {error}
-              </div>
+              <LoadError message={error} />
             ) : filteredProducts.length === 0 ? (
               <div className="rounded-lg bg-white py-24 text-center">
                 <h3 className="font-bold text-gray-800">No Products Found</h3>

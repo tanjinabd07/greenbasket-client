@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ShoppingBag, Clock, CircleCheck, CircleX } from "lucide-react";
-import toast from "react-hot-toast";
+import LoadError from "@/components/LoadError";
+import { CardsSkeleton } from "@/components/Skeleton";
 import OrderTable from "@/components/OrderTable";
 import { api, errorText } from "@/lib/manager";
 import type { Order } from "@/lib/customer";
@@ -28,13 +29,19 @@ const cards = [
 export default function CustomerOverviewPage() {
   const [data, setData] = useState<Overview | null>(null);
 
+  const [error, setError] = useState("");
+
   useEffect(() => {
     api<Overview>("/api/customer/overview")
       .then(setData)
-      .catch((error) => toast.error(errorText(error)));
+      .catch((error) => setError(errorText(error)));
   }, []);
 
-  if (!data) return <p className="p-6 text-gray-500">Loading overview...</p>;
+  if (error) return <LoadError message={error} />;
+
+  if (!data) {
+    return <CardsSkeleton count={4} className="sm:grid-cols-2 xl:grid-cols-4" height="h-32" />;
+  }
 
   return (
     <div className="space-y-6">

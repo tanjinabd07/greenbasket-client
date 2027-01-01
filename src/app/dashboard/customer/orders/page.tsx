@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import LoadError from "@/components/LoadError";
+import { ListSkeleton } from "@/components/Skeleton";
 import OrderTable from "@/components/OrderTable";
 import { api, errorText } from "@/lib/manager";
 import type { Order } from "@/lib/customer";
@@ -9,13 +11,15 @@ import type { Order } from "@/lib/customer";
 export default function MyOrdersPage() {
   const [orders, setOrders] = useState<Order[] | null>(null);
   const [busyId, setBusyId] = useState("");
+  const [error, setError] = useState("");
 
   const load = useCallback(async () => {
     try {
       const data = await api<{ orders: Order[] }>("/api/customer/orders");
       setOrders(data.orders);
+      setError("");
     } catch (error) {
-      toast.error(errorText(error));
+      setError(errorText(error));
     }
   }, []);
 
@@ -41,7 +45,13 @@ export default function MyOrdersPage() {
     }
   };
 
-  if (!orders) return <p className="p-6 text-gray-500">Loading orders...</p>;
+  if (error) {
+    return (
+      <LoadError message={error} onRetry={load} backHref="/dashboard/customer" backLabel="Go to Dashboard" />
+    );
+  }
+
+  if (!orders) return <ListSkeleton />;
 
   return (
     <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
