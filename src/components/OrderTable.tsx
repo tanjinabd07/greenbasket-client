@@ -50,6 +50,7 @@ export default function OrderTable({
                   }`}
                 >
                   {paymentLabel(order.paymentStatus)}
+                  {order.paymentMethod === "cod" && " (COD)"}
                 </span>
               </td>
               <td className="px-3 py-4">

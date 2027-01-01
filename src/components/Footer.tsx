@@ -20,6 +20,7 @@ const HIDDEN_ROUTES = ["/admin", "/manager", "/dashboard"];
 const quickLinks = [
   { label: "Home", href: "/" },
   { label: "Shop", href: "/shop" },
+  { label: "Stores", href: "/stores" },
   { label: "My Cart", href: "/cart" },
 ];
 

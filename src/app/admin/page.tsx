@@ -21,8 +21,16 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { authFetch } from "@/lib/api";
+import AdminList from "@/components/AdminList";
 
-type Tab = "overview" | "managers" | "transactions" | "profile";
+type Tab =
+  | "overview"
+  | "managers"
+  | "customers"
+  | "products"
+  | "orders"
+  | "transactions"
+  | "profile";
 
 type Manager = {
   _id: string;
@@ -125,6 +133,9 @@ const statItems = [
 const menuItems = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "managers", label: "Manage Managers", icon: Users },
+  { id: "customers", label: "Customers", icon: UserCircle },
+  { id: "products", label: "Products", icon: LayoutDashboard },
+  { id: "orders", label: "Orders", icon: CreditCard },
   { id: "transactions", label: "Transactions", icon: CreditCard },
   { id: "profile", label: "Admin Profile", icon: UserCircle },
 ] as const;
@@ -959,6 +970,12 @@ export default function AdminDashboard() {
                   </table>
                 </div>
               </section>
+            )}
+
+            {(activeTab === "customers" ||
+              activeTab === "products" ||
+              activeTab === "orders") && (
+              <AdminList key={activeTab} type={activeTab} />
             )}
 
             {/* Admin Profile */}

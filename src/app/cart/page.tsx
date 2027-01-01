@@ -12,6 +12,7 @@ import {
   ShoppingBag,
 } from "lucide-react";
 import toast from "react-hot-toast";
+import PriceSummary from "@/components/PriceSummary";
 
 type CartItem = {
   _id: string;
@@ -22,6 +23,7 @@ type CartItem = {
   stock?: number;
   discount?: number;
   storeName?: string;
+  originalPrice?: number;
 };
 
 const CART_KEY = "greenbasket_cart";
@@ -40,6 +42,7 @@ async function withDetails(item: CartItem): Promise<CartItem> {
       image: product.image,
       storeName: product.storeName || "GreenBasket Store",
       stock: product.stock,
+      originalPrice: product.price,
       price: Math.round(product.price * (100 - (product.discount || 0))) / 100,
     };
   } catch {
@@ -130,10 +133,6 @@ export default function CartPage() {
     toast.success("Cart cleared");
   };
 
-  const subtotal = cart.reduce(
-    (total, item) => total + item.price * item.qty,
-    0,
-  );
 
   const totalQuantity = cart.reduce((total, item) => total + item.qty, 0);
 
@@ -258,15 +257,7 @@ export default function CartPage() {
                 <span>{totalQuantity}</span>
               </div>
 
-              <div className="mt-3 flex justify-between text-gray-600">
-                <span>Subtotal</span>
-                <span>৳{subtotal.toFixed(2)}</span>
-              </div>
-
-              <div className="mt-4 flex justify-between border-t pt-4 text-lg font-bold text-gray-900">
-                <span>Total</span>
-                <span className="text-green-700">৳{subtotal.toFixed(2)}</span>
-              </div>
+              <PriceSummary items={cart} />
 
               <button
                 onClick={() => router.push("/checkout")}

@@ -14,6 +14,7 @@ type Order = {
   createdAt: string;
   totalAmount: number;
   paymentStatus: string;
+  paymentMethod?: string;
   status: string;
   items: { name: string; quantity: number }[];
 };
@@ -138,6 +139,7 @@ export default function ManageOrdersPage() {
                       }`}
                     >
                       {order.paymentStatus}
+                      {order.paymentMethod === "cod" && " (COD)"}
                     </span>
                   </td>
                   <td className="px-4 py-4">

@@ -5,6 +5,7 @@ export type Order = {
   createdAt: string;
   totalAmount: number;
   paymentStatus: string;
+  paymentMethod?: string;
   orderStatus: string;
   canCancel: boolean;
 };

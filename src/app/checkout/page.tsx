@@ -4,10 +4,17 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
+import PriceSummary from "@/components/PriceSummary";
 import { useAuth } from "@/context/AuthContext";
 import { api, errorText, inputClass } from "@/lib/manager";
 
-type Item = { _id: string; name: string; price: number; qty: number };
+type Item = {
+  _id: string;
+  name: string;
+  price: number;
+  originalPrice?: number;
+  qty: number;
+};
 
 export default function CheckoutPage() {
   const { user, loading } = useAuth();
@@ -15,11 +22,33 @@ export default function CheckoutPage() {
   const [items, setItems] = useState<Item[] | null>(null);
   const [form, setForm] = useState({ name: "", phone: "", address: "" });
   const [paying, setPaying] = useState(false);
+  const [method, setMethod] = useState<"cod" | "card">("cod");
   const userId = user?.id;
 
   useEffect(() => {
     try {
-      setItems(JSON.parse(localStorage.getItem("greenbasket_cart") || "[]"));
+      const saved: Item[] = JSON.parse(
+        localStorage.getItem("greenbasket_cart") || "[]",
+      );
+      setItems(saved);
+
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+      void Promise.all(
+        saved.map(async (item) => {
+          try {
+            const res = await fetch(`${API_URL}/api/products/${item._id}`);
+            if (!res.ok) return item;
+            const { product } = await res.json();
+            return {
+              ...item,
+              originalPrice: product.price,
+              price: Math.round(product.price * (100 - (product.discount || 0))) / 100,
+            };
+          } catch {
+            return item;
+          }
+        }),
+      ).then(setItems);
     } catch {
       setItems([]);
     }
@@ -63,22 +92,29 @@ export default function CheckoutPage() {
     );
   }
 
-  const total = items.reduce((sum, i) => sum + i.price * i.qty, 0);
-
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     try {
       setPaying(true);
-      const data = await api<{ url: string }>(
+      const data = await api<{ url?: string; orderNumber: string }>(
         "/api/payments/create-checkout-session",
         "POST",
         {
           delivery: form,
+          paymentMethod: method,
           items: items.map((i) => ({ productId: i._id, quantity: i.qty })),
         },
       );
-      window.location.assign(data.url);
+
+      if (data.url) {
+        window.location.assign(data.url);
+        return;
+      }
+
+      localStorage.removeItem("greenbasket_cart");
+      window.dispatchEvent(new Event("cart:updated"));
+      router.push(`/payment/success?order=${data.orderNumber}`);
     } catch (error) {
       toast.error(errorText(error));
       setPaying(false);
@@ -128,12 +164,33 @@ export default function CheckoutPage() {
             />
           </label>
 
+          <fieldset className="space-y-2">
+            <legend className="mb-2 text-sm font-semibold text-gray-700">Payment Method</legend>
+            {(
+              [
+                ["cod", "Cash on Delivery"],
+                ["card", "Pay Online (Card via Stripe)"],
+              ] as const
+            ).map(([value, label]) => (
+              <label key={value} className="flex cursor-pointer items-center gap-3 rounded-lg border border-gray-200 px-4 py-3 text-sm">
+                <input
+                  type="radio"
+                  name="method"
+                  checked={method === value}
+                  onChange={() => setMethod(value)}
+                  className="accent-green-600"
+                />
+                {label}
+              </label>
+            ))}
+          </fieldset>
+
           <button
             type="submit"
             disabled={paying}
             className="w-full rounded-lg bg-green-600 py-3 font-bold text-white hover:bg-green-700 disabled:opacity-60"
           >
-            {paying ? "Redirecting..." : "Continue to Payment"}
+            {paying ? "Please wait..." : method === "cod" ? "Place Order" : "Continue to Payment"}
           </button>
         </form>
 
@@ -150,10 +207,7 @@ export default function CheckoutPage() {
               <span>৳{(i.price * i.qty).toFixed(2)}</span>
             </div>
           ))}
-          <div className="mt-4 flex justify-between border-t pt-4 font-bold">
-            <span>Total</span>
-            <span className="text-green-700">৳{total.toFixed(2)}</span>
-          </div>
+          <PriceSummary items={items} />
         </aside>
       </div>
     </main>

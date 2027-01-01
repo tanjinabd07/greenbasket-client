@@ -6,7 +6,9 @@ import PaymentNotice from "@/components/PaymentNotice";
 import { api } from "@/lib/manager";
 
 function Result() {
-  const sessionId = useSearchParams().get("session_id");
+  const params = useSearchParams();
+  const sessionId = params.get("session_id");
+  const codOrder = params.get("order");
   const router = useRouter();
   const [state, setState] = useState<"checking" | "paid" | "unknown">(
     "checking",
@@ -50,6 +52,16 @@ function Result() {
       stopped = true;
     };
   }, [sessionId, router]);
+
+  if (codOrder) {
+    return (
+      <PaymentNotice
+        icon="✓"
+        title="Order Placed!"
+        message={`Order ${codOrder} is confirmed. Please pay cash on delivery.`}
+      />
+    );
+  }
 
   if (state === "paid") {
     return (
