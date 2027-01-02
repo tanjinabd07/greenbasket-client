@@ -2,7 +2,8 @@
 
 import { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useAuth } from "@/context/AuthContext";
 import { ArrowLeft, Store } from "lucide-react";
 import LoadError from "@/components/LoadError";
 import { CardsSkeleton } from "@/components/Skeleton";
@@ -28,6 +29,8 @@ type StoreInfo = {
 
 function Stores() {
   const id = useSearchParams().get("id");
+  const router = useRouter();
+  const { user, loading } = useAuth();
   const [stores, setStores] = useState<StoreInfo[] | null>(null);
   const [error, setError] = useState("");
 
@@ -45,6 +48,13 @@ function Stores() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  // session check শেষ হওয়ার পরই redirect, যাতে reload করলে logout না দেখায়
+  useEffect(() => {
+    if (!loading && !user) router.replace("/login");
+  }, [loading, user, router]);
+
+  if (loading || !user) return <CardsSkeleton count={6} height="h-40" />;
 
   if (error) return <LoadError message={error} onRetry={load} />;
   if (!stores) return <CardsSkeleton count={6} height="h-40" />;
