@@ -8,11 +8,13 @@ import {
   ShoppingCart,
   ClipboardList,
   UserRound,
+  Store,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
 const menu = [
   { href: "/dashboard/customer", label: "Overview", icon: LayoutDashboard },
+  { href: "/stores", label: "Stores", icon: Store },
   { href: "/cart", label: "My Cart", icon: ShoppingCart },
   {
     href: "/dashboard/customer/orders",
