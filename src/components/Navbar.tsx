@@ -70,7 +70,6 @@ export default function Navbar({
   const navLinks = [
     { name: "Home", href: "/" },
     { name: "Shop", href: "/shop" },
-    { name: "Stores", href: "/stores" },
   ];
 
   const handleLogout = async () => {
