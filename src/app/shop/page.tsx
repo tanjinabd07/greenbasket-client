@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+const PAGE_SIZE = 6;
 
 export default function ShopPage() {
   const router = useRouter();
@@ -92,6 +93,28 @@ export default function ShopPage() {
 
     return result;
   }, [products, search, category, maxPrice, sort, inStockOnly]);
+
+  // filter, search বা sort বদলালে আবার ১ নম্বর page
+  const [page, setPage] = useState(1);
+  const filterKey = [search, category, maxPrice, sort, inStockOnly].join("|");
+  const [lastFilterKey, setLastFilterKey] = useState(filterKey);
+  if (filterKey !== lastFilterKey) {
+    setLastFilterKey(filterKey);
+    setPage(1);
+  }
+
+  const totalPages = Math.ceil(filteredProducts.length / PAGE_SIZE);
+  const pageProducts = filteredProducts.slice(
+    (page - 1) * PAGE_SIZE,
+    page * PAGE_SIZE,
+  );
+
+  const goToPage = (next: number) => {
+    setPage(next);
+    document
+      .getElementById("shop-products")
+      ?.scrollIntoView({ behavior: "smooth" });
+  };
 
   return (
     <main className="min-h-screen bg-[#f5f5f5]">
@@ -267,7 +290,7 @@ export default function ShopPage() {
           </aside>
 
           {/* Products Area */}
-          <div>
+          <div id="shop-products" className="scroll-mt-32">
             {/* Search and Sort */}
             <div className="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <div className="relative w-full sm:max-w-xs">
@@ -321,7 +344,7 @@ export default function ShopPage() {
               </div>
             ) : (
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
-                {filteredProducts.map((product) => {
+                {pageProducts.map((product) => {
                   // only the manager who added this product sees the Edit button
                   const owner = (product as Product & { managerId?: string })
                     .managerId;
@@ -348,6 +371,47 @@ export default function ShopPage() {
                   );
                 })}
               </div>
+            )}
+
+            {!loading && !error && totalPages > 1 && (
+              <nav
+                aria-label="Pagination"
+                className="mt-8 flex flex-wrap items-center justify-center gap-2"
+              >
+                <button
+                  type="button"
+                  onClick={() => goToPage(page - 1)}
+                  disabled={page === 1}
+                  className="rounded-md border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-600 hover:border-green-500 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  Previous
+                </button>
+
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    onClick={() => goToPage(n)}
+                    aria-current={n === page ? "page" : undefined}
+                    className={`h-8 w-8 rounded-md text-xs font-bold ${
+                      n === page
+                        ? "bg-green-600 text-white"
+                        : "border border-gray-200 bg-white text-gray-600 hover:border-green-500"
+                    }`}
+                  >
+                    {n}
+                  </button>
+                ))}
+
+                <button
+                  type="button"
+                  onClick={() => goToPage(page + 1)}
+                  disabled={page === totalPages}
+                  className="rounded-md border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-600 hover:border-green-500 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  Next
+                </button>
+              </nav>
             )}
           </div>
         </div>
